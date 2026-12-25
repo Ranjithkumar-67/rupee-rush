@@ -1,0 +1,36 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Make icons</title>
+<button onclick="go()">Make the icons</button>
+<script>
+var art = '<g stroke="#16213D" stroke-width="20" stroke-linejoin="round">' +
+ '<path d="M126 128h178c42 0 74 48 90 112H94c0-52 6-112 32-112z" fill="#FFC61A"/>' +
+ '<path d="M84 240h326c18 0 26 18 26 44v44H84z" fill="#1E8E5A"/>' +
+ '<path d="M270 164h34c24 6 40 38 50 76h-84z" fill="#fff"/>' +
+ '<circle cx="162" cy="344" r="42" fill="#fff"/>' +
+ '<circle cx="352" cy="344" r="42" fill="#fff"/></g>';
+
+function svg(size, scale) {
+ var move = 256 * (1 - scale);
+ return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 512 512">' +
+   '<rect width="512" height="512" fill="#BFE3FF"/>' +
+   '<g transform="translate(' + move + ' ' + move + ') scale(' + scale + ')">' + art + '</g></svg>';
+}
+function save(name, url) {
+ var a = document.createElement('a');
+ a.href = url; a.download = name; document.body.append(a); a.click();
+}
+async function go() {
+ var list = [['icon-192.png', 192, 0.9], ['icon-512.png', 512, 0.9], ['maskable-512.png', 512, 0.68], ['apple-touch-icon.png', 180, 0.82]];
+ for (var x of list) {
+   var img = new Image(), c = document.createElement('canvas');
+   img.src = 'data:image/svg+xml,' + encodeURIComponent(svg(x[1], x[2]));
+   await img.decode();
+   c.width = c.height = x[1];
+   c.getContext('2d').drawImage(img, 0, 0);
+   save(x[0], c.toDataURL());
+   await new Promise(function (r) { setTimeout(r, 500); });
+ }
+ save('icon.svg', 'data:image/svg+xml,' + encodeURIComponent(svg(512, 0.9)));
+}
+</script>
